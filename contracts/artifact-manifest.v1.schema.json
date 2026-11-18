@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ArtifactManifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "design_id", "version", "submission_sha256", "product_type", "units", "approval_status", "run", "models"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "design_id": {"type": "string", "maxLength": 24, "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\\s\\S])"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 999999999},
+    "submission_sha256": {"$ref": "#/$defs/sha"},
+    "product_type": {"const": "open_top_box"},
+    "units": {"const": "mm"},
+    "approval_status": {"const": "PENDING_DESIGN_REVIEW"},
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "started_at", "completed_at", "generators"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-f0-9]{32}(?![\\s\\S])"},
+        "started_at": {"type": "string", "format": "date-time"},
+        "completed_at": {"type": "string", "format": "date-time"},
+        "generators": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cad", "blender"],
+          "properties": {
+            "cad": {"$ref": "#/$defs/generator"},
+            "blender": {"$ref": "#/$defs/generator"}
+          }
+        }
+      }
+    },
+    "models": {"type": "array", "minItems": 1, "maxItems": 21, "items": {"$ref": "#/$defs/model"}}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
+    "dimensions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}},
+    "walls": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/mm"}},
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entrypoint", "script_sha256", "version"],
+      "properties": {
+        "entrypoint": {"type": "string"},
+        "script_sha256": {"$ref": "#/$defs/sha"},
+        "version": {"type": "string"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "bytes"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^runs/[a-f0-9]{32}/[A-Z0-9-]+/[A-Z0-9-]+(?:\\.(?:step|stl|blend)|-preview\\.png)(?![\\s\\S])"},
+        "sha256": {"$ref": "#/$defs/sha"},
+        "bytes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sku", "variation_id", "model_version", "specification_mm", "validation", "artifacts"],
+      "properties": {
+        "sku": {"type": "string", "maxLength": 64, "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\\s\\S])"},
+        "variation_id": {"type": "string", "pattern": "^[A-Z0-9]{1,20}(?![\\s\\S])"},
+        "model_version": {"type": "integer", "minimum": 1},
+        "specification_mm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width_mm", "depth_mm", "height_mm", "wall_mm", "bottom_mm"],
+          "properties": {
+            "width_mm": {"$ref": "#/$defs/mm"},
+            "depth_mm": {"$ref": "#/$defs/mm"},
+            "height_mm": {"$ref": "#/$defs/mm"},
+            "wall_mm": {"$ref": "#/$defs/mm"},
+            "bottom_mm": {"$ref": "#/$defs/mm"}
+          }
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "step_dimensions_mm", "stl_dimensions_mm", "step_solid_count", "stl_watertight", "step_volume_mm3", "stl_volume_mm3", "step_wall_mm", "stl_wall_mm", "step_bottom_mm", "stl_bottom_mm"],
+          "properties": {
+            "status": {"const": "PASSED"},
+            "step_dimensions_mm": {"$ref": "#/$defs/dimensions"},
+            "stl_dimensions_mm": {"$ref": "#/$defs/dimensions"},
+            "step_solid_count": {"const": 1},
+            "stl_watertight": {"const": true},
+            "step_wall_mm": {"$ref": "#/$defs/walls"},
+            "stl_wall_mm": {"$ref": "#/$defs/walls"},
+            "step_bottom_mm": {"$ref": "#/$defs/mm"},
+            "stl_bottom_mm": {"$ref": "#/$defs/mm"},
+            "step_volume_mm3": {"type": "number", "exclusiveMinimum": 0},
+            "stl_volume_mm3": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["STEP", "STL", "BLEND", "PNG"],
+          "properties": {
+            "STEP": {"$ref": "#/$defs/artifact"},
+            "STL": {"$ref": "#/$defs/artifact"},
+            "BLEND": {"$ref": "#/$defs/artifact"},
+            "PNG": {"$ref": "#/$defs/artifact"}
+          }
+        }
+      }
+    }
+  }
+}

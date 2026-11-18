@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DesignSubmission v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "design_id", "version", "product_type", "units",
+    "width_mm", "depth_mm", "height_mm", "wall_mm", "bottom_mm",
+    "variations", "source_files"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "design_id": {"$ref": "#/$defs/designId"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 999999999},
+    "product_type": {"const": "open_top_box"},
+    "units": {"const": "mm"},
+    "width_mm": {"$ref": "#/$defs/mm"},
+    "depth_mm": {"$ref": "#/$defs/mm"},
+    "height_mm": {"$ref": "#/$defs/mm"},
+    "wall_mm": {"$ref": "#/$defs/mm"},
+    "bottom_mm": {"$ref": "#/$defs/mm"},
+    "variations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/variation"}
+    },
+    "source_files": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 240}
+    },
+    "metadata": {"type": "object"}
+  },
+  "$defs": {
+    "designId": {
+      "type": "string", "maxLength": 24,
+      "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\\s\\S])"
+    },
+    "mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
+    "variation": {
+      "type": "object",
+      "required": ["variation_id"],
+      "minProperties": 2,
+      "additionalProperties": false,
+      "properties": {
+        "variation_id": {"type": "string", "pattern": "^[A-Z0-9]{1,20}(?![\\s\\S])", "not": {"const": "BASE"}},
+        "width_mm": {"$ref": "#/$defs/mm"},
+        "depth_mm": {"$ref": "#/$defs/mm"},
+        "height_mm": {"$ref": "#/$defs/mm"},
+        "wall_mm": {"$ref": "#/$defs/mm"},
+        "bottom_mm": {"$ref": "#/$defs/mm"}
+      }
+    }
+  }
+}

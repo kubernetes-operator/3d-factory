@@ -1,0 +1,48 @@
+schema_version: 1
+site_id: example
+legacy:
+  expected_root: /3d-cad-factory
+  confirmed_root: /3d-cad-studio
+  read_only: true
+intake:
+  transport: local_inbox
+  inbox: var/inbox
+  max_bytes: null
+storage:
+  artifact_root: var/artifacts
+  catalog_db: var/state/factory.sqlite3
+  retention_days: null
+cad:
+  python_bin_env: FACTORY_CAD_PYTHON
+  units: mm
+  blender_bin_env: FACTORY_BLENDER_BIN
+render:
+  workload_node: playcekubewrk03
+  reserved_chatbot_node: playcekubewrk02
+  backend: CUDA
+  gpu_resource: nvidia.com/gpu
+  gpu_count: 1
+  namespace: model-factory
+  kube_context_env: FACTORY_KUBE_CONTEXT
+  image_candidate: registry.local.cloud:5000/3d/blender-gpu:5.0.1
+  image_digest_env: FACTORY_RENDER_IMAGE_DIGEST
+  image_digest: null
+  service_account: null
+slicing:
+  binary_env: BAMBUSTUDIO_BIN
+  profile_registry: var/profiles
+  candidate_only: true
+gateway:
+  mode: dry_run
+  dispatch_enabled: false
+  credential_ref_env: FACTORY_BAMBU_CREDENTIAL_REF
+  expected_counts:
+    A1: 6
+    P1S: 2
+    P2S: 1
+    X2D: 1
+  printers: []
+approval:
+  required: true
+  ttl_seconds: null
+  approver_roles: []

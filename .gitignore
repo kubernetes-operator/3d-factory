@@ -1,0 +1,17 @@
+/var/
+/output/
+/cache/
+/config/site.yaml
+/config/site.local.*
+/secrets/
+.env
+.env.*
+*.pem
+*.key
+*.kubeconfig
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.blend1

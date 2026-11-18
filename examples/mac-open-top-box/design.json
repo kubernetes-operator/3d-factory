@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "design_id": "MAC-DESK-BOX",
+  "version": 1,
+  "product_type": "open_top_box",
+  "units": "mm",
+  "width_mm": 120,
+  "depth_mm": 80,
+  "height_mm": 45,
+  "wall_mm": 2.4,
+  "bottom_mm": 2.4,
+  "variations": [
+    {"variation_id": "WIDE", "width_mm": 150, "depth_mm": 95, "height_mm": 48},
+    {"variation_id": "REINFORCED", "wall_mm": 3.2, "bottom_mm": 4}
+  ],
+  "source_files": [],
+  "metadata": {"title": "Desk organizer"}
+}
