@@ -1,0 +1,209 @@
+{
+  "source": "Installed Bambu Studio BBL filament base presets",
+  "products": [
+    {
+      "product": "ABS",
+      "family": "ABS"
+    },
+    {
+      "product": "ABS-GF",
+      "family": "ABS-GF"
+    },
+    {
+      "product": "ASA",
+      "family": "ASA"
+    },
+    {
+      "product": "ASA-Aero",
+      "family": "ASA-AERO"
+    },
+    {
+      "product": "ASA-CF",
+      "family": "ASA-CF"
+    },
+    {
+      "product": "PA-CF",
+      "family": "PA-CF"
+    },
+    {
+      "product": "PA6-CF",
+      "family": "PA6-CF"
+    },
+    {
+      "product": "PA6-GF",
+      "family": "PA-GF"
+    },
+    {
+      "product": "PAHT-CF",
+      "family": "PA-CF"
+    },
+    {
+      "product": "PC",
+      "family": "PC"
+    },
+    {
+      "product": "PC FR",
+      "family": "PC"
+    },
+    {
+      "product": "PET-CF",
+      "family": "PET-CF"
+    },
+    {
+      "product": "PETG Basic",
+      "family": "PETG"
+    },
+    {
+      "product": "PETG HF",
+      "family": "PETG"
+    },
+    {
+      "product": "PETG Matte",
+      "family": "PETG"
+    },
+    {
+      "product": "PETG Translucent",
+      "family": "PETG"
+    },
+    {
+      "product": "PETG-CF",
+      "family": "PETG-CF"
+    },
+    {
+      "product": "PLA Aero",
+      "family": "PLA-AERO"
+    },
+    {
+      "product": "PLA Basic",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Dynamic",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Galaxy",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Glow",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Lite",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Marble",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Matte",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Metal",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Palette",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Pure",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Silk",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Silk+",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Sparkle",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Tough",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Tough+",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Translucent",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA Wood",
+      "family": "PLA"
+    },
+    {
+      "product": "PLA-CF",
+      "family": "PLA-CF"
+    },
+    {
+      "product": "PPA-CF",
+      "family": "PPA-CF"
+    },
+    {
+      "product": "PPS-CF",
+      "family": "PPS-CF"
+    },
+    {
+      "product": "PVA",
+      "family": "PVA"
+    },
+    {
+      "product": "Support For PA PET",
+      "family": "PA"
+    },
+    {
+      "product": "Support For PLA",
+      "family": "PLA"
+    },
+    {
+      "product": "Support For PLA-PETG",
+      "family": "PLA"
+    },
+    {
+      "product": "Support G",
+      "family": "PA"
+    },
+    {
+      "product": "Support W",
+      "family": "PLA"
+    },
+    {
+      "product": "Support for ABS",
+      "family": "ABS"
+    },
+    {
+      "product": "TPU 75A(2.85mm)",
+      "family": "TPU"
+    },
+    {
+      "product": "TPU 85A",
+      "family": "TPU"
+    },
+    {
+      "product": "TPU 90A",
+      "family": "TPU"
+    },
+    {
+      "product": "TPU 95A",
+      "family": "TPU"
+    },
+    {
+      "product": "TPU 95A HF",
+      "family": "TPU"
+    },
+    {
+      "product": "TPU for AMS",
+      "family": "TPU-AMS"
+    }
+  ]
+}

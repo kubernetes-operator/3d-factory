@@ -1,0 +1,15 @@
+{
+  "site_id": "UNKNOWN",
+  "gateway_host": "UNKNOWN",
+  "gateway_network": "UNKNOWN",
+  "printer_alias": "A1-01",
+  "printer_model": "A1",
+  "printer_host": "UNKNOWN",
+  "device_serial_ref": "UNKNOWN",
+  "connection_mode": "UNKNOWN",
+  "monitoring_method": "UNKNOWN",
+  "auth_secret_ref": "UNKNOWN",
+  "tls_ca_ref": "UNKNOWN",
+  "relay_network": "UNKNOWN",
+  "printer_probe_port": "UNKNOWN"
+}

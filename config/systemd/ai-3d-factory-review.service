@@ -1,0 +1,30 @@
+[Unit]
+Description=AI 3D Factory Review
+After=network.target
+
+[Service]
+Type=simple
+User=factory-review
+Group=factory-review
+WorkingDirectory=/ai/3d-factory
+ExecStart=/usr/bin/python3 /ai/3d-factory/factory review serve --host 0.0.0.0 --port 8765
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+ReadWritePaths=/ai/3d-factory/var/review /ai/3d-factory/var/design /ai/3d-factory/var/releases /ai/3d-factory/var/queue /ai/3d-factory/var/trials
+ReadWritePaths=-/ai/3d-factory/var/profiles/A1-PLA-04/.lock -/ai/3d-factory/var/profiles/P1S-PLA-04/.lock -/ai/3d-factory/var/profiles/P2S-PLA-04/.lock -/ai/3d-factory/var/profiles/X2D-PLA-04/.lock
+
+[Install]
+WantedBy=multi-user.target

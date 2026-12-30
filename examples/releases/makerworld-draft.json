@@ -1,0 +1,13 @@
+{
+  "title": "MAC-DESK-BOX v1",
+  "description_ko": "책상 위 소품을 정리하는 뚜껑 없는 직사각형 상자입니다.",
+  "description_en": "An open-top rectangular organizer for small desk items.",
+  "category": "Storage & Organization",
+  "tags": ["desk", "organizer", "box"],
+  "assembly": "한 부품으로 출력하며 조립이 필요 없습니다. Single-piece design with no assembly.",
+  "printing": "바닥을 빌드 플레이트에 놓고 슬라이싱 미리보기에서 벽과 바닥을 확인합니다. Place the bottom on the build plate and inspect the walls and bottom in the sliced preview.",
+  "license": null,
+  "origin": null,
+  "attribution": null,
+  "public_files": null
+}

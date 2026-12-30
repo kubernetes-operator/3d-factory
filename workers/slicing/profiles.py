@@ -3,17 +3,26 @@ from pathlib import Path
 import os
 import runpy
 import tempfile
+from typing import NamedTuple
 
 from workers.cad.modeling import LEGACY
 from workers.cad.storage import FactoryError, directory, read_json, revision_lock, sha256, write_json
 
 KINDS = ("machine", "process", "filament")
-VERSION = 1
+class Preset(NamedTuple):
+    printer: str
+    process: str
+    filament: str
+    nozzle_mm: float = 0.4
+    material: str = "PLA"
+    version: int = 1
+
+
 PRESETS = {
-    "A1-PLA-04": ("A1", "0.20mm Standard @BBL A1", "Bambu PLA Basic @BBL A1"),
-    "P1S-PLA-04": ("P1S", "0.20mm Standard @BBL X1C", "Bambu PLA Basic @BBL P1S"),
-    "P2S-PLA-04": ("P2S", "0.20mm Standard @BBL P2S", "Bambu PLA Basic @BBL P2S"),
-    "X2D-PLA-04": ("X2D", "0.20mm Standard @BBL X2D", "Bambu PLA Basic @BBL X2D 0.4 nozzle"),
+    "A1-PLA-04": Preset("A1", "0.20mm Standard @BBL A1", "Bambu PLA Basic @BBL A1"),
+    "P1S-PLA-04": Preset("P1S", "0.20mm Standard @BBL X1C", "Bambu PLA Basic @BBL P1S 0.4 nozzle"),
+    "P2S-PLA-04": Preset("P2S", "0.20mm Standard @BBL P2S", "Bambu PLA Basic @BBL P2S"),
+    "X2D-PLA-04": Preset("X2D", "0.20mm Standard @BBL X2D", "Bambu PLA Basic @BBL X2D 0.4 nozzle"),
 }
 VENDOR = LEGACY / "cache/stage4-1/extracted/squashfs-root/resources/profiles"
 
@@ -62,22 +71,23 @@ class ProfileManager:
         if profile_id is not None:
             if profile_id not in PRESETS:
                 raise FactoryError(f"Unsupported candidate profile: {profile_id}")
-            if printer is not None and PRESETS[profile_id][0] != printer:
+            if printer is not None and PRESETS[profile_id].printer != printer:
                 raise FactoryError("Printer model does not match the selected profile")
             return [profile_id]
-        matches = [key for key, item in PRESETS.items() if printer is None or item[0] == printer]
+        matches = [key for key, item in PRESETS.items() if printer is None or item.printer == printer]
         if not matches or (printer is not None and len(matches) != 1):
             raise FactoryError(f"No unambiguous candidate profile for printer: {printer}")
         return matches
 
     def definition(self, profile_id):
         self.select(profile_id)
-        printer, process, filament = PRESETS[profile_id]
+        preset = PRESETS[profile_id]
         return {
-            "profile_id": profile_id, "profile_version": VERSION, "printer_model": printer,
-            "machine_profile": f"Bambu Lab {printer} 0.4 nozzle", "nozzle_diameter": 0.4,
-            "nozzle_material": "UNKNOWN", "filament_type": "PLA", "filament_color": "UNKNOWN",
-            "filament_profile": filament, "process_profile": process,
+            "profile_id": profile_id, "profile_version": preset.version, "printer_model": preset.printer,
+            "machine_profile": f"Bambu Lab {preset.printer} {preset.nozzle_mm:g} nozzle",
+            "nozzle_diameter": preset.nozzle_mm, "nozzle_material": "UNKNOWN",
+            "filament_type": preset.material, "filament_color": "UNKNOWN",
+            "filament_profile": preset.filament, "process_profile": preset.process,
             "verified": False, "approved": False, "actual_nozzle_diameter": "UNKNOWN",
             "actual_filament_type": "UNKNOWN",
         }
@@ -85,12 +95,12 @@ class ProfileManager:
     def resolve(self, criteria):
         if self.indexes is None:
             resolver = runpy.run_path(str(LEGACY / "scripts/prepare-a1-profiles.py"))
-            try:
-                self.indexes = {kind: resolver["index_kind"](self.vendor, kind) for kind in KINDS}
-            except resolver["ProfileError"] as exc:
-                raise FactoryError(str(exc)) from exc
             self.flatten = resolver["flatten"]
             self.errors = resolver["ProfileError"]
+            try:
+                self.indexes = {kind: resolver["index_kind"](self.vendor, kind) for kind in KINDS}
+            except self.errors as exc:
+                raise FactoryError(str(exc)) from exc
         configs, provenance = {}, {}
         for kind in KINDS:
             try:
@@ -104,7 +114,7 @@ class ProfileManager:
     def load(self, profile_id):
         criteria = self.definition(profile_id)
         parent = directory(self.root / profile_id)
-        folder = parent / str(VERSION)
+        folder = parent / str(criteria["profile_version"])
         with revision_lock(parent / ".lock"):
             if not folder.exists() and not folder.is_symlink():
                 configs, evidence = self.resolve(criteria)

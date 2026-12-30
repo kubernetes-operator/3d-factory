@@ -1,0 +1,13 @@
+{
+  "title": "Minimal Desk Pen Holder",
+  "description_ko": "책상 위 필기구를 정리하는 120 × 80 × 100 mm 상단 개방형 펜꽂이입니다. 몸체와 일체형인 2.4 mm 칸막이 3개가 약 27 mm 폭의 수납 공간 4개를 만듭니다. 외부 수직 모서리는 R8 mm입니다.",
+  "description_en": "An open-top 120 × 80 × 100 mm desk organizer for pens and pencils. Three integrated 2.4 mm dividers form four compartments, each about 27 mm wide. The outside vertical corners have an 8 mm radius.",
+  "category": "Storage & Organization",
+  "tags": ["pen holder", "desk organizer", "stationery", "four compartments"],
+  "assembly": "몸체와 칸막이는 일체형이며 조립이 필요 없습니다. The body and dividers are integrated and require no assembly.",
+  "printing": "후보는 PLA, 0.4 mm 노즐, 0.20 mm 레이어입니다. 평평한 바닥을 플레이트에 놓고 열린 면을 위로 둡니다. 실물 출력 전 첫 레이어와 칸막이 접합을 검수하세요. Candidate settings use PLA, a 0.4 mm nozzle and 0.20 mm layers. Place the flat base on the build plate with the open end up. Inspect the first layer and divider junctions before any physical print.",
+  "license": null,
+  "origin": null,
+  "attribution": null,
+  "public_files": null
+}

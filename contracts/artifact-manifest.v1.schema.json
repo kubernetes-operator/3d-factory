@@ -9,7 +9,8 @@
     "design_id": {"type": "string", "maxLength": 24, "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\\s\\S])"},
     "version": {"type": "integer", "minimum": 1, "maximum": 999999999},
     "submission_sha256": {"$ref": "#/$defs/sha"},
-    "product_type": {"const": "open_top_box"},
+    "product_type": {"enum": ["open_top_box", "partitioned_pen_holder"]},
+    "design_parameter_status": {"const": "DRAFT"},
     "units": {"const": "mm"},
     "approval_status": {"const": "PENDING_DESIGN_REVIEW"},
     "run": {
@@ -33,7 +34,52 @@
     },
     "models": {"type": "array", "minItems": 1, "maxItems": 21, "items": {"$ref": "#/$defs/model"}}
   },
+  "if": {"properties": {"product_type": {"const": "partitioned_pen_holder"}}},
+  "then": {
+    "required": ["design_parameter_status"],
+    "properties": {"models": {"items": {"required": ["parameters"],
+                   "properties": {"validation": {"required": ["pen_holder"]}}}}}
+  },
+  "else": {
+    "not": {"required": ["design_parameter_status"]},
+    "properties": {"models": {"items": {"not": {"required": ["parameters"]},
+                   "properties": {"validation": {"not": {"required": ["pen_holder"]}}}}}}
+  },
   "$defs": {
+    "penParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outer_corner_radius_mm", "divider_count", "divider_thickness_mm", "divider_top_inset_mm", "edge_fillet_mm"],
+      "properties": {
+        "outer_corner_radius_mm": {"$ref": "#/$defs/mm"},
+        "divider_count": {"type": "integer", "minimum": 1, "maximum": 12},
+        "divider_thickness_mm": {"$ref": "#/$defs/mm"},
+        "divider_top_inset_mm": {"$ref": "#/$defs/mm"},
+        "edge_fillet_mm": {"$ref": "#/$defs/mm"}
+      }
+    },
+    "positiveList": {"type": "array", "minItems": 1, "maxItems": 13, "items": {"$ref": "#/$defs/mm"}},
+    "penGeometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bay_floor_mm", "bay_widths_mm", "divider_thicknesses_mm", "outer_corner_radii_mm",
+                   "outer_rim_fillet_mm", "inner_rim_fillet_mm", "bottom_edge_fillet_mm", "divider_top_fillets_mm",
+                   "planar_base_area_mm2"],
+      "properties": {
+        "bay_floor_mm": {"$ref": "#/$defs/positiveList"},
+        "bay_widths_mm": {"$ref": "#/$defs/positiveList"},
+        "divider_thicknesses_mm": {"$ref": "#/$defs/positiveList"},
+        "outer_corner_radii_mm": {"$ref": "#/$defs/walls"},
+        "outer_rim_fillet_mm": {"$ref": "#/$defs/mm"},
+        "inner_rim_fillet_mm": {"$ref": "#/$defs/mm"},
+        "bottom_edge_fillet_mm": {"$ref": "#/$defs/mm"},
+        "divider_top_fillets_mm": {
+          "type": "array", "minItems": 1, "maxItems": 12,
+          "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/mm"}}
+        },
+        "planar_base_area_mm2": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
     "sha": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
     "mm": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
     "dimensions": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number", "exclusiveMinimum": 0}},
@@ -78,12 +124,17 @@
             "bottom_mm": {"$ref": "#/$defs/mm"}
           }
         },
+        "parameters": {"$ref": "#/$defs/penParameters"},
         "validation": {
           "type": "object",
           "additionalProperties": false,
           "required": ["status", "step_dimensions_mm", "stl_dimensions_mm", "step_solid_count", "stl_watertight", "step_volume_mm3", "stl_volume_mm3", "step_wall_mm", "stl_wall_mm", "step_bottom_mm", "stl_bottom_mm"],
           "properties": {
             "status": {"const": "PASSED"},
+            "pen_holder": {
+              "type": "object", "additionalProperties": false, "required": ["step", "stl"],
+              "properties": {"step": {"$ref": "#/$defs/penGeometry"}, "stl": {"$ref": "#/$defs/penGeometry"}}
+            },
             "step_dimensions_mm": {"$ref": "#/$defs/dimensions"},
             "stl_dimensions_mm": {"$ref": "#/$defs/dimensions"},
             "step_solid_count": {"const": 1},

@@ -1,0 +1,16 @@
+{
+  "design_id": "DESK-PEN-HOLDER-001",
+  "version": 1,
+  "sku": "DESK-PEN-HOLDER-001-V1-BASE",
+  "result": "OPERATOR_REPORTED_SUCCESS",
+  "method": "MANUAL_MAC_PRINT",
+  "formal_trial_verified": false,
+  "publication": "ON_HOLD",
+  "printer_id": "A1-04",
+  "filament": "PLA",
+  "release_id": "749d5c25bbdb5b2438b1ebabc6eaaaa1b626e9efc6329b1a487227aff7befe67",
+  "project_filename": "project.3mf",
+  "project_nozzle_mm": 0.4,
+  "reported_nozzle_mm": 4,
+  "actual_nozzle_mm": null
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>디자인 검토 · AI 3D Factory</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand"><span class="brand-mark" aria-hidden="true">⬡</span> AI 3D Factory</span>
+    <nav aria-label="작업 공간">
+      <button id="home" type="button" class="action">모델</button>
+      <button id="workspace" type="button" class="action" hidden>디자인 요청</button>
+      <button id="fleet" type="button" class="action">프린터</button>
+      <button id="accounts" type="button" class="action" hidden>계정</button>
+    </nav>
+    <span id="identity"></span>
+  </header>
+  <div class="workspace">
+    <main id="main" aria-busy="true">
+      <div id="message" role="status" aria-live="polite" hidden></div>
+      <section id="content"><p class="empty">모델을 불러오는 중입니다.</p></section>
+    </main>
+  </div>
+</body>
+</html>

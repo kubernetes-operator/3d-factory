@@ -157,6 +157,50 @@ class FakeCluster:
         raise AssertionError(f"Unexpected Kubernetes command: {args}")
 
 
+def make_registered_fixture(factory, version=1, width=None):
+    example = ROOT / "examples/mac-open-top-box/design.json"
+    submission = read_json(example)
+    submission["version"] = version
+    if width is not None:
+        submission["width_mm"] = width
+    write_json(factory.inbox / "design.json", submission)
+    receipt = factory.intake("design.json", register=True)
+    revision = factory.folder(ID, version)
+    run_id = "1" * 32
+    run = revision / "runs" / run_id
+    models = []
+    for model in receipt["models"]:
+        sku = model["sku"]
+        folder = run / sku
+        folder.mkdir(parents=True)
+        artifacts = {}
+        for artifact, suffix in {
+            "STEP": ".step", "STL": ".stl", "BLEND": ".blend", "PNG": "-preview.png",
+        }.items():
+            file = folder / f"{sku}{suffix}"
+            file.write_bytes(f"{sku} mock {artifact}".encode())
+            artifacts[artifact] = factory.file_record(revision, file.relative_to(revision).as_posix())
+        models.append({
+            **model, "artifacts": artifacts, "validation": {
+                "status": "PASSED", "step_dimensions_mm": [120, 80, 45], "stl_dimensions_mm": [120, 80, 45],
+                "step_solid_count": 1, "stl_watertight": True, "step_volume_mm3": 500, "stl_volume_mm3": 500,
+                "step_wall_mm": [2.4] * 4, "stl_wall_mm": [2.4] * 4, "step_bottom_mm": 2.4, "stl_bottom_mm": 2.4,
+            },
+        })
+    generator = {"entrypoint": "fixture", "script_sha256": "0" * 64, "version": "fixture"}
+    manifest = revision / "manifest.json"
+    write_json(manifest, {
+        "schema_version": 1, "design_id": ID, "version": version, "submission_sha256": receipt["submission_sha256"],
+        "product_type": "open_top_box", "units": "mm", "approval_status": "PENDING_DESIGN_REVIEW",
+        "run": {
+            "id": run_id, "started_at": "2026-11-18T00:00:00Z", "completed_at": "2026-11-18T00:00:01Z",
+            "generators": {"cad": generator, "blender": generator},
+        },
+        "models": models,
+    })
+    return revision, manifest
+
+
 class RenderTests(unittest.TestCase):
     def setUp(self):
         base = ROOT / "var/verification"
@@ -167,42 +211,7 @@ class RenderTests(unittest.TestCase):
         self.cluster = FakeCluster()
         self.worker = RenderWorker(root, kube_factory=self.cluster.factory, image_resolver=lambda: EXPECTED_IMAGE)
         factory = self.worker.designs
-        example = ROOT / "examples/mac-open-top-box/design.json"
-        (factory.inbox / "design.json").write_bytes(example.read_bytes())
-        receipt = factory.intake("design.json", register=True)
-        self.revision = factory.folder(ID, 1)
-        run_id = "1" * 32
-        run = self.revision / "runs" / run_id
-        models = []
-        for model in receipt["models"]:
-            sku = model["sku"]
-            folder = run / sku
-            folder.mkdir(parents=True)
-            artifacts = {}
-            for artifact, suffix in {
-                "STEP": ".step", "STL": ".stl", "BLEND": ".blend", "PNG": "-preview.png",
-            }.items():
-                file = folder / f"{sku}{suffix}"
-                file.write_bytes(f"{sku} mock {artifact}".encode())
-                artifacts[artifact] = factory.file_record(self.revision, file.relative_to(self.revision).as_posix())
-            models.append({
-                **model, "artifacts": artifacts, "validation": {
-                    "status": "PASSED", "step_dimensions_mm": [120, 80, 45], "stl_dimensions_mm": [120, 80, 45],
-                    "step_solid_count": 1, "stl_watertight": True, "step_volume_mm3": 500, "stl_volume_mm3": 500,
-                    "step_wall_mm": [2.4] * 4, "stl_wall_mm": [2.4] * 4, "step_bottom_mm": 2.4, "stl_bottom_mm": 2.4,
-                },
-            })
-        generator = {"entrypoint": "fixture", "script_sha256": "0" * 64, "version": "fixture"}
-        self.manifest = self.revision / "manifest.json"
-        write_json(self.manifest, {
-            "schema_version": 1, "design_id": ID, "version": 1, "submission_sha256": receipt["submission_sha256"],
-            "product_type": "open_top_box", "units": "mm", "approval_status": "PENDING_DESIGN_REVIEW",
-            "run": {
-                "id": run_id, "started_at": "2026-11-18T00:00:00Z", "completed_at": "2026-11-18T00:00:01Z",
-                "generators": {"cad": generator, "blender": generator},
-            },
-            "models": models,
-        })
+        self.revision, self.manifest = make_registered_fixture(factory)
 
     def call(self, action, sku=SKU):
         return self.worker.walk(ID, 1, sku, action)["renders"]

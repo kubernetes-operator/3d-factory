@@ -12,7 +12,8 @@
     "schema_version": {"const": 1},
     "design_id": {"$ref": "#/$defs/designId"},
     "version": {"type": "integer", "minimum": 1, "maximum": 999999999},
-    "product_type": {"const": "open_top_box"},
+    "product_type": {"enum": ["open_top_box", "partitioned_pen_holder"]},
+    "parameters": {"$ref": "#/$defs/penParameters"},
     "units": {"const": "mm"},
     "width_mm": {"$ref": "#/$defs/mm"},
     "depth_mm": {"$ref": "#/$defs/mm"},
@@ -32,7 +33,22 @@
     },
     "metadata": {"type": "object"}
   },
+  "if": {"properties": {"product_type": {"const": "partitioned_pen_holder"}}},
+  "then": {"required": ["parameters"]},
+  "else": {"not": {"required": ["parameters"]}},
   "$defs": {
+    "penParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outer_corner_radius_mm", "divider_count", "divider_thickness_mm", "divider_top_inset_mm", "edge_fillet_mm"],
+      "properties": {
+        "outer_corner_radius_mm": {"$ref": "#/$defs/mm"},
+        "divider_count": {"type": "integer", "minimum": 1, "maximum": 12},
+        "divider_thickness_mm": {"$ref": "#/$defs/mm"},
+        "divider_top_inset_mm": {"$ref": "#/$defs/mm"},
+        "edge_fillet_mm": {"$ref": "#/$defs/mm"}
+      }
+    },
     "designId": {
       "type": "string", "maxLength": 24,
       "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*(?![\\s\\S])"

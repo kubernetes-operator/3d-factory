@@ -1,0 +1,11 @@
+{
+  "design_id": "MAC-DESK-BOX",
+  "design_version": 1,
+  "sku": "MAC-DESK-BOX-V1-REINFORCED",
+  "requested_quantity": 1,
+  "requested_filament": "PLA",
+  "requested_color": "WHITE",
+  "requested_nozzle": 0.4,
+  "quality_profile": "STANDARD_020",
+  "target_printer": null
+}

@@ -6,7 +6,7 @@ legacy:
   read_only: true
 intake:
   transport: local_inbox
-  inbox: var/inbox
+  inbox: var/design/inbox
   max_bytes: null
 storage:
   artifact_root: var/artifacts
@@ -30,14 +30,19 @@ render:
   service_account: null
 slicing:
   binary_env: BAMBUSTUDIO_BIN
+  vendor_presets_root_env: FACTORY_BAMBU_PROFILES_ROOT
   profile_registry: var/profiles
+  artifact_root: var/slicing
+  comparison_root: var/production
   candidate_only: true
 gateway:
-  mode: dry_run
+  mode: offline
+  queue_db: var/queue/factory.sqlite3
+  status_collection: manual
   dispatch_enabled: false
   credential_ref_env: FACTORY_BAMBU_CREDENTIAL_REF
   expected_counts:
-    A1: 6
+    A1: 7
     P1S: 2
     P2S: 1
     X2D: 1

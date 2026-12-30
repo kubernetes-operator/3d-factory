@@ -13,6 +13,7 @@ import uuid
 from jsonschema import Draft202012Validator
 
 from .modeling import ARTIFACT_SUFFIXES, DIMENSIONS, Modeling
+from .pen_spec import PRODUCT as PEN_HOLDER, normalize_pen_submission, validate_parameters
 from .storage import (
     FactoryError, copy_source, directory, json_bytes, open_file, parse_json,
     path_parts, read_json, revision_lock, write_json,
@@ -56,13 +57,20 @@ def plan_models(submission, scratch, modeling):
         {"sku": f'{prefix}-{item["variation_id"]}', **{key: item[key] for key in DIMENSIONS}}
         for item in planned
     ]
-    normalized = modeling.catalog(products, scratch)
+    parameters = submission.get("parameters")
+    if submission["product_type"] == PEN_HOLDER:
+        for product in products:
+            validate_parameters(product, parameters)
+        normalized = products
+    else:
+        normalized = modeling.catalog(products, scratch)
     return [
         {
             "sku": product["sku"],
             "variation_id": item["variation_id"],
             "model_version": submission["version"],
             "specification_mm": {key: product[key] for key in DIMENSIONS},
+            **({"parameters": parameters} if parameters is not None else {}),
         }
         for product, item in zip(normalized, planned, strict=True)
     ]
@@ -74,8 +82,8 @@ class DesignFactory:
         if not root.is_relative_to(ROOT):
             raise FactoryError("Runtime directory must be inside the factory workspace")
         var = directory(root / "var")
-        self.inbox = directory(var / "inbox")
         self.runtime = directory(var / "design")
+        self.inbox = directory(self.runtime / "inbox")
         self.registry = directory(self.runtime / "registry")
         self.scratch = directory(self.runtime / "scratch")
         self.locks = directory(self.runtime / "locks")
@@ -86,7 +94,7 @@ class DesignFactory:
         if Path(parts[-1]).suffix.lower() != ".json":
             raise FactoryError("Design submission must use the .json extension")
         with open_file(self.inbox, parts) as stream:
-            submission = parse_json(stream)
+            submission = normalize_pen_submission(parse_json(stream))
         verify_schema(submission, "design-submission")
         submission["version"] = int(submission["version"])
         for variant in [submission, *submission["variations"]]:
@@ -127,11 +135,13 @@ class DesignFactory:
             "models": models,
         }
 
-    def intake(self, relative, register):
+    def intake(self, relative, register, expected_submission=None):
         with tempfile.TemporaryDirectory(dir=self.scratch) as temp:
             stage = Path(temp)
             receipt = self.prepare(relative, stage)
             submission = receipt["submission"]
+            if expected_submission is not None and submission != expected_submission:
+                raise FactoryError("Intake submission differs from the requested specification")
             design_id, version = submission["design_id"], submission["version"]
             if not register:
                 return {"state": "VALIDATED", **receipt}
@@ -192,8 +202,8 @@ class DesignFactory:
             manifest = parse_json(stream)
         verify_schema(manifest, "artifact-manifest")
         submission = receipt["submission"]
-        if (manifest["design_id"], manifest["version"], manifest["submission_sha256"]) != (
-            submission["design_id"], submission["version"], receipt["submission_sha256"],
+        if (manifest["design_id"], manifest["version"], manifest["product_type"], manifest["submission_sha256"]) != (
+            submission["design_id"], submission["version"], submission["product_type"], receipt["submission_sha256"],
         ) or len(manifest["models"]) != len(receipt["models"]):
             raise FactoryError("Manifest does not match the registered revision")
         for expected, model in zip(receipt["models"], manifest["models"], strict=True):
@@ -237,8 +247,14 @@ class DesignFactory:
     def build_manifest(self, run, folder, receipt, started_at):
         models = []
         generators = None
+        submission = receipt["submission"]
+        pen_holder = submission["product_type"] == PEN_HOLDER
         for model in receipt["models"]:
-            files, validation, provenance = self.modeling.generate(run, model["sku"], model["specification_mm"])
+            if pen_holder:
+                files, validation, provenance = self.modeling.generate_pen(
+                    run, model["sku"], model["specification_mm"], model["parameters"])
+            else:
+                files, validation, provenance = self.modeling.generate(run, model["sku"], model["specification_mm"])
             if generators is not None and provenance != generators:
                 raise FactoryError("Generator provenance changed during the run")
             generators = provenance
@@ -247,12 +263,12 @@ class DesignFactory:
                 for kind, path in files.items()
             }
             models.append({**model, "validation": validation, "artifacts": artifacts})
-        submission = receipt["submission"]
         return {
             "schema_version": 1,
             **{key: submission[key] for key in ("design_id", "version", "product_type", "units")},
             "submission_sha256": receipt["submission_sha256"],
             "approval_status": "PENDING_DESIGN_REVIEW",
+            **({"design_parameter_status": "DRAFT"} if pen_holder else {}),
             "run": {
                 "id": run.name, "started_at": started_at, "completed_at": now(), "generators": generators,
             },
@@ -292,7 +308,7 @@ def main():
     commands = cli.add_subparsers(dest="command", required=True)
     for command in ("import", "validate"):
         parser = commands.add_parser(command)
-        parser.add_argument("submission", help="JSON path relative to var/inbox")
+        parser.add_argument("submission", help="JSON path relative to var/design/inbox")
     for command in ("generate", "variations", "status"):
         parser = commands.add_parser(command)
         parser.add_argument("design_id")
