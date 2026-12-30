@@ -1,4 +1,29 @@
-# 구현 및 검증 현황
+# STATUS — 3d-factory
+갱신: 2026-12-30 · 역할: integrator · 브랜치: feature/standardize-2026-12
+
+## 현재
+- Goal 10(시험 출력·QA·양산 자격)까지 구현. 2026-11-18 이후 작업은 보존 브랜치 `feature/baseline-2026-12`(26d8a0d, push됨)에만 있고 main은 first commit(ab39a91)뿐이다.
+- 펜꽂이 v1 Trial `DRAFT`, 디자인 `PENDING_DESIGN_REVIEW`. A1-04 LAN 진단은 TLS 신뢰 CA 부재로 BLOCKED. 시스템의 실제 출력 명령·MakerWorld 업로드 0건(펜꽂이 A1-04 출력은 운영자 수동, 증빙 확인 대기).
+
+## 다음
+- [ ] `feature/baseline-2026-12` → main PR 생성·검토(사용자 승인 후 병합). 이 정규화 브랜치(`feature/standardize-2026-12`)는 baseline 위에 쌓여 있으므로 baseline 병합 후 PR
+- [ ] [REQUIRED-INPUTS](REQUIRED-INPUTS.md)의 사용자 입력 확보: A1-04 TLS 신뢰 CA·Access Code 로컬 참조, 실제 장착 노즐·소재, 디자인 승인자
+- [ ] 펜꽂이 v1 디자인 검토 → Mac Studio GUI 검수 → Trial 실물 증빙·QA 기록(출력 자체는 운영자 수동)
+- [ ] Review 계정 `mac-reviewer` 등록(운영자 직접 비밀번호 입력)
+- [ ] 별도 Goal: 현장 파일럿(PLANS 12단계) — 별도 사용자 승인 후 한 대·한 건
+- [ ] 후속: 브랜드·사업 소개 홈페이지
+
+## 막힘
+- main 병합 승인 대기(baseline 브랜치)
+- A1-04 TLS/MQTT: 독립 확인된 CA와 Access Code 로컬 참조 필요(사용자 제공) — BLOCKED
+- 실제 출력·양산 승인·MakerWorld 게시: 각각 별도 사용자 승인 필요
+
+## 최근 검증
+- 2026-12-30 `python3 -m unittest discover -s tests` (feature/standardize-2026-12 worktree) → PASS (108건)
+- 이전 기록: Goal 10 자동 테스트 96건 통과(`var/verification/goal10-verification.json`), Review 서비스 98건 통과(`var/verification/review-service-tests.log`)
+
+## 상세
+(이하 기존 "구현 및 검증 현황" 원문)
 
 ## 인형의 집과 STL 스무딩
 

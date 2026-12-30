@@ -22,3 +22,6 @@ Mac 설계부터 Ubuntu 모델링·생산 데이터, Kubernetes 렌더링, Bambu
 [오프라인 대기열 사용법](docs/PRINT-QUEUE.md)
 
 [프린터 읽기 전용 모니터링](docs/PRINTER-MONITORING.md)
+
+## 개발 규칙
+- 프로젝트 규칙: [AGENTS.md](AGENTS.md) · 현재 상태: [docs/STATUS.md](docs/STATUS.md) · 공통 규칙: [/ai/CLAUDE.md](/ai/CLAUDE.md)
